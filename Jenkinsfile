@@ -1,45 +1,43 @@
+
 def gv
 
-pipeline {   
+pipeline {
     agent any
+
     tools {
         maven 'Maven'
+        jdk 'jdk-25'
     }
+
     stages {
-        stage("init") {
+        stage('init') {
             steps {
                 script {
-                    gv = load "script.groovy"
+                    gv = load 'script.groovy'
                 }
             }
         }
-        
-       
-        
+
+        stage('Verify Java Environment') {
+            steps {
+                sh '''
+                    echo "JAVA_HOME=$JAVA_HOME"
+                    java -version
+                    javac -version
+                    mvn -version
+                '''
+            }
+        }
+
         stage('build jar') {
             steps {
                 script {
-                    def jdk25 = tool name: 'jdk-25',
-                                     type: 'hudson.model.JDK'
-        
-                    withEnv([
-                        "JAVA_HOME=${jdk25}",
-                        "PATH+JDK=${jdk25}/bin"
-                    ]) {
-                        sh '''
-                            echo "JAVA_HOME=$JAVA_HOME"
-                            "$JAVA_HOME/bin/java" -version
-                            "$JAVA_HOME/bin/javac" -version
-                            mvn -version
-                        '''
-        
-                        gv.buildJar()
-                    }
+                    gv.buildJar()
                 }
             }
         }
 
-        stage("build image") {
+        stage('build image') {
             steps {
                 script {
                     gv.buildImage()
@@ -47,12 +45,12 @@ pipeline {
             }
         }
 
-        stage("deploy") {
+        stage('deploy') {
             steps {
                 script {
                     gv.deployApp()
                 }
             }
-        }               
+        }
     }
-} 
+}
