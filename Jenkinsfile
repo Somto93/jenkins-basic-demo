@@ -15,6 +15,7 @@ pipeline {
         }
         
        
+        
         stage('build jar') {
             steps {
                 script {
@@ -27,8 +28,8 @@ pipeline {
                     ]) {
                         sh '''
                             echo "JAVA_HOME=$JAVA_HOME"
-                            java -version
-                            javac -version
+                            "$JAVA_HOME/bin/java" -version
+                            "$JAVA_HOME/bin/javac" -version
                             mvn -version
                         '''
         
