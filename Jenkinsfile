@@ -13,6 +13,18 @@ pipeline {
                 }
             }
         }
+        
+        stage('Check Java Environment') {
+            steps {
+                sh '''
+                    echo "JAVA_HOME=$JAVA_HOME"
+                    java -version
+                    javac -version
+                    mvn -version
+                '''
+            }
+        }
+
         stage("build jar") {
             steps {
                 script {
