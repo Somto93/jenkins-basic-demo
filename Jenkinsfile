@@ -14,22 +14,26 @@ pipeline {
             }
         }
         
-        stage('Check Java Environment') {
-            steps {
-                sh '''
-                    echo "JAVA_HOME=$JAVA_HOME"
-                    java -version
-                    javac -version
-                    mvn -version
-                '''
-            }
-        }
-
-        stage("build jar") {
+       
+        stage('build jar') {
             steps {
                 script {
-                    gv.buildJar()
-
+                    def jdk25 = tool name: 'jdk-25',
+                                     type: 'hudson.model.JDK'
+        
+                    withEnv([
+                        "JAVA_HOME=${jdk25}",
+                        "PATH+JDK=${jdk25}/bin"
+                    ]) {
+                        sh '''
+                            echo "JAVA_HOME=$JAVA_HOME"
+                            java -version
+                            javac -version
+                            mvn -version
+                        '''
+        
+                        gv.buildJar()
+                    }
                 }
             }
         }
