@@ -49,18 +49,20 @@ pipeline {
             }
         }
 
+        
         stage('Build and Push Image') {
             steps {
                 script {
                     def imageName = env.IMAGE_NAME
-
-                    buildImage(imageName)
-                    dockerLogin()
-                    dockerPush(imageName)
+        
+                    echo "Building and pushing: ${imageName}"
+        
+                    gv.buildImage(imageName)
+                    gv.dockerLogin()
+                    gv.dockerPush(imageName)
                 }
             }
         }
-
 
         stage('deploy') {
             steps {
