@@ -12,13 +12,25 @@ def setImageVersion() {
     echo "Docker image: ${env.IMAGE_NAME}"
 }
 
+
 def buildJar() {
     echo 'Building Java application...'
     sh 'mvn clean package'
 }
 
-def buildImage() {
-    echo 'Building and pushing Docker image...'
+def buildImage(String imageName) {
+    echo "Building Docker image: ${imageName}"
+
+    withEnv(["DOCKER_IMAGE=${imageName}"]) {
+        sh '''
+            set -eu
+            docker build -t "$DOCKER_IMAGE" .
+        '''
+    }
+}
+
+def dockerLogin() {
+    echo 'Logging into Docker Hub...'
 
     withCredentials([
         usernamePassword(
@@ -29,15 +41,21 @@ def buildImage() {
     ]) {
         sh '''
             set -eu
-
-            docker build -t "$IMAGE_NAME" .
-
             printf '%s' "$DOCKER_PASS" | \
                 docker login \
                 --username "$DOCKER_USER" \
                 --password-stdin
+        '''
+    }
+}
 
-            docker push "$IMAGE_NAME"
+def dockerPush(String imageName) {
+    echo "Pushing Docker image: ${imageName}"
+
+    withEnv(["DOCKER_IMAGE=${imageName}"]) {
+        sh '''
+            set -eu
+            docker push "$DOCKER_IMAGE"
         '''
     }
 }
