@@ -1,19 +1,34 @@
 def buildJar() {
-    echo 'building the application...'
+    echo 'Building Java application...'
     sh 'mvn package'
 }
 
 def buildImage() {
-    echo "building the docker image..."
-    withCredentials([usernamePassword(credentialsId: 'docker-hub-repo', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
-        sh 'docker build -t {PRIVATE_REPO}:{IMAGE_TAG} .'
-        sh 'echo $PASS | docker login -u $USER --password-stdin'
-        sh 'docker push {PRIVATE_REPO}:{IMAGE_TAG}'
+    echo 'Building and pushing Docker image...'
+
+    withCredentials([
+        usernamePassword(
+            credentialsId: '7ddf2242-59e1-4d58-a19d-49417859b0f2',
+            usernameVariable: 'DOCKER_USER',
+            passwordVariable: 'DOCKER_PASS'
+        )
+    ]) {
+        sh '''
+            set -eu
+            IMAGE="somto93/docker-repo:2.3"
+
+            docker build -t "$IMAGE" .
+
+            printf '%s' "$DOCKER_PASS" | \
+                docker login --username "$DOCKER_USER" --password-stdin
+
+            docker push "$IMAGE"
+        '''
     }
 }
 
 def deployApp() {
-    echo 'deploying the application...'
+    echo 'Deploying application... (placeholder only)'
 }
 
 return this
