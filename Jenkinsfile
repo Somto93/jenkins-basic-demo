@@ -25,10 +25,13 @@ pipeline {
             }
         }
 
-        stage('build image') {
+        stage('Build and Push Image') {
             steps {
                 script {
-                    gv.buildImage()
+                    def imageName = 'somto93/docker-repo:4.0'
+                    buildImage(imageName)
+                    dockerLogin()
+                    dockerPush(imageName)
                 }
             }
         }
