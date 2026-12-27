@@ -1,3 +1,17 @@
+
+def setImageVersion() {
+    echo 'Reading Maven application version...'
+
+    def version = sh(
+        script: 'mvn help:evaluate -Dexpression=project.version -q -DforceStdout',
+        returnStdout: true
+    ).trim()
+
+    env.IMAGE_NAME = "somto93/docker-repo:${version}-${env.BUILD_NUMBER}"
+
+    echo "Docker image: ${env.IMAGE_NAME}"
+}
+
 def buildJar() {
     echo 'Building Java application...'
     sh 'mvn clean package'
@@ -15,14 +29,15 @@ def buildImage() {
     ]) {
         sh '''
             set -eu
-            IMAGE="somto93/docker-repo:2.3"
 
-            docker build -t "$IMAGE" .
+            docker build -t "$IMAGE_NAME" .
 
             printf '%s' "$DOCKER_PASS" | \
-                docker login --username "$DOCKER_USER" --password-stdin
+                docker login \
+                --username "$DOCKER_USER" \
+                --password-stdin
 
-            docker push "$IMAGE"
+            docker push "$IMAGE_NAME"
         '''
     }
 }
