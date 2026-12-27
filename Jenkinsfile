@@ -19,6 +19,20 @@ pipeline {
                 '''
             }
         }
+        stage('Set Image Version') {
+            steps {
+                script {
+                    def version = sh(
+                        script: 'mvn help:evaluate -Dexpression=project.version -q -DforceStdout',
+                        returnStdout: true
+                    ).trim()
+        
+                    env.IMAGE_NAME = "somto93/docker-repo:${version}-${env.BUILD_NUMBER}"
+        
+                    echo "Docker image: ${env.IMAGE_NAME}"
+                }
+            }
+        }
         stage('init') {
             steps {
                 script {
