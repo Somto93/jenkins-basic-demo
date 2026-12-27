@@ -44,6 +44,7 @@ pipeline {
                     gv.deployApp()
                 }
                 sh "echo complete"
+                sh "echo everything is now set"
             }
         }
     }
