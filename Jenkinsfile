@@ -38,13 +38,15 @@ pipeline {
         stage('Build and Push Image') {
             steps {
                 script {
-                    def imageName = 'somto93/docker-repo:4.0'
+                    def imageName = env.IMAGE_NAME
+
                     buildImage(imageName)
                     dockerLogin()
                     dockerPush(imageName)
                 }
             }
         }
+
 
         stage('deploy') {
             steps {
