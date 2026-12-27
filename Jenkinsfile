@@ -1,5 +1,3 @@
-@Library('jenkins-shared-library@master') _
-
 def gv
 
 pipeline {
@@ -11,6 +9,16 @@ pipeline {
     }
 
     stages {
+        stage('Increment Version') {
+            steps {
+                echo 'Incrementing application version...'
+                sh '''
+                    mvn build-helper:parse-version versions:set \
+                      -DnewVersion='${parsedVersion.majorVersion}.${parsedVersion.minorVersion}.${parsedVersion.nextIncrementalVersion}' \
+                      versions:commit
+                '''
+            }
+        }
         stage('init') {
             steps {
                 script {
