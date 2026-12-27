@@ -43,6 +43,7 @@ pipeline {
                 script {
                     gv.deployApp()
                 }
+                sh "echo complete"
             }
         }
     }
