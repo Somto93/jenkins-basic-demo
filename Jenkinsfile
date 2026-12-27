@@ -1,43 +1,28 @@
-
 def gv
 
-pipeline {
+pipeline {   
     agent any
-
     tools {
         maven 'Maven'
-        jdk 'jdk-25'
     }
-
     stages {
-        stage('init') {
+        stage("init") {
             steps {
                 script {
-                    gv = load 'script.groovy'
+                    gv = load "script.groovy"
                 }
             }
         }
-
-        stage('Verify Java Environment') {
-            steps {
-                sh '''
-                    echo "JAVA_HOME=$JAVA_HOME"
-                    java -version
-                    javac -version
-                    mvn -version
-                '''
-            }
-        }
-
-        stage('build jar') {
+        stage("build jar") {
             steps {
                 script {
                     gv.buildJar()
+
                 }
             }
         }
 
-        stage('build image') {
+        stage("build image") {
             steps {
                 script {
                     gv.buildImage()
@@ -45,12 +30,12 @@ pipeline {
             }
         }
 
-        stage('deploy') {
+        stage("deploy") {
             steps {
                 script {
                     gv.deployApp()
                 }
             }
-        }
+        }               
     }
-}
+} 
