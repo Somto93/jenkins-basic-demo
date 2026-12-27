@@ -1,6 +1,6 @@
 def buildJar() {
     echo 'Building Java application...'
-    sh 'mvn package'
+    sh 'mvn clean package'
 }
 
 def buildImage() {
