@@ -64,6 +64,35 @@ pipeline {
             }
         }
 
+        stage('Commit Version Update') {
+                    when {
+                branch 'dev'  // For a Multibranch Pipeline; adapt to your release branch
+            }
+            steps {
+                withCredentials([
+                    gitUsernamePassword(
+                        credentialsId: 'gitlogindetails',
+                        gitToolName: 'Default'
+                    )
+                ]) {
+                    sh '''
+                        set -eu
+                        git config user.name "Jenkins CI"
+                        git config user.email "jenkins-ci@example.com"
+        
+                        git add pom.xml
+                        if git diff --cached --quiet; then
+                            echo "No pom.xml version change to commit"
+                            exit 0
+                        fi
+        
+                        git commit -m "CI: version bump"
+                        git push origin HEAD:dev
+                    '''
+                }
+            }
+        }
+        
         stage('deploy') {
             steps {
                 script {
