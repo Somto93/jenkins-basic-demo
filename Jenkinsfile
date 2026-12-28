@@ -74,32 +74,42 @@ pipeline {
                 '''
             }
         }
+        
         stage('Commit Version Update') {
             steps {
-                withCredentials([
-                    gitUsernamePassword(
-                        credentialsId: 'gitlogindetails',
-                        gitToolName: 'Default'
-                    )
-                ]) {
-                    sh '''
-                        set -eu
-                        git config user.name "Jenkins CI"
-                        git config user.email "jenkins-ci@example.com"
+                script {
+                    echo 'Committing updated Maven version to GitHub...'
         
-                        git add pom.xml
-                        if git diff --cached --quiet; then
-                            echo "No pom.xml version change to commit"
-                            exit 0
-                        fi
+                    withCredentials([
+                        gitUsernamePassword(
+                            credentialsId: 'gitlogindetails',
+                            gitToolName: 'Default'
+                        )
+                    ]) {
+                        sh '''
+                            set -eu
         
-                        git commit -m "CI: version bump"
-                        git push origin HEAD:dev
-                    '''
+                            git config user.name "Jenkins CI"
+                            git config user.email "jenkins-ci@example.com"
+        
+                            git remote set-url origin \
+                              https://github.com/Somto93/jenkins-basic-demo.git
+        
+                            git add pom.xml
+        
+                            if git diff --cached --quiet; then
+                                echo "No pom.xml version change to commit"
+                                exit 0
+                            fi
+        
+                            git commit -m "CI: version bump"
+        
+                            git push origin HEAD:dev
+                        '''
+                    }
                 }
             }
         }
-        
         stage('deploy') {
             steps {
                 script {
