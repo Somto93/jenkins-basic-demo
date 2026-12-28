@@ -212,7 +212,7 @@ pipeline {
 
     post {
         success {
-            echo 'Pipeline completed successfully without issue.'
+            echo 'Pipeline completed successfully.'
         }
 
         failure {
