@@ -64,6 +64,16 @@ pipeline {
             }
         }
 
+        stage('Check Branch') {
+            steps {
+                sh '''
+                    echo "BRANCH_NAME=$BRANCH_NAME"
+                    echo "GIT_BRANCH=$GIT_BRANCH"
+                    git branch -a
+                    git status
+                '''
+            }
+        }
         stage('Commit Version Update') {
             steps {
                 withCredentials([
