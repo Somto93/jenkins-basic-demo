@@ -8,8 +8,35 @@ pipeline {
         jdk 'JDK-25'
     }
 
+    stage('Check Commit Author') {
+        steps {
+            script {
+                def commitEmail = sh(
+                    script: 'git log -1 --format=%ce',
+                    returnStdout: true
+                ).trim()
+    
+                echo "Latest commit email: ${commitEmail}"
+    
+                env.SKIP_CI = (
+                    commitEmail == 'jenkins-ci@example.com'
+                ) ? 'true' : 'false'
+    
+                if (env.SKIP_CI == 'true') {
+                    echo 'Jenkins version bump detected. Skipping CI stages.'
+                }
+            }
+        }
+    }
+
     stages {
         stage('Increment Version') {
+            when {
+                expression {
+                env.SKIP_CI != 'true'
+            }
+            }
+
             steps {
                 echo 'Incrementing application version...'
                 sh '''
@@ -20,6 +47,12 @@ pipeline {
             }
         }
         stage('Set Image Version') {
+            when {
+                expression {
+                    env.SKIP_CI != 'true'
+                }
+            }
+
             steps {
                 script {
                     def version = sh(
@@ -34,6 +67,12 @@ pipeline {
             }
         }
         stage('init') {
+            when {
+                expression {
+                    env.SKIP_CI != 'true'
+                }
+            }
+
             steps {
                 script {
                     gv = load 'script.groovy'
@@ -42,6 +81,12 @@ pipeline {
         }
 
         stage('build jar') {
+            when {
+                expression {
+                    env.SKIP_CI != 'true'
+                }
+            }
+
             steps {
                 script {
                     gv.buildJar()
@@ -51,6 +96,12 @@ pipeline {
 
         
         stage('Build and Push Image') {
+            when {
+                expression {
+                    env.SKIP_CI != 'true'
+                }
+            }
+
             steps {
                 script {
                     def imageName = env.IMAGE_NAME
@@ -65,6 +116,12 @@ pipeline {
         }
 
         stage('Check Branch') {
+            when {
+                expression {
+                    env.SKIP_CI != 'true'
+                }
+            }
+
             steps {
                 sh '''
                     echo "BRANCH_NAME=$BRANCH_NAME"
@@ -76,6 +133,12 @@ pipeline {
         }
         
         stage('Commit Version Update') {
+            when {
+                expression {
+                    env.SKIP_CI != 'true'
+                }
+            }
+
             steps {
                 script {
                     echo 'Committing updated Maven version to GitHub...'
@@ -111,6 +174,12 @@ pipeline {
             }
         }
         stage('deploy') {
+            when {
+                expression {
+                    env.SKIP_CI != 'true'
+                }
+            }
+
             steps {
                 script {
                     gv.deployApp()
