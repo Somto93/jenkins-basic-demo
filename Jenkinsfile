@@ -65,9 +65,6 @@ pipeline {
         }
 
         stage('Commit Version Update') {
-                    when {
-                branch 'dev'  // For a Multibranch Pipeline; adapt to your release branch
-            }
             steps {
                 withCredentials([
                     gitUsernamePassword(
